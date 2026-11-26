@@ -16,6 +16,10 @@ etiketi referans hesabına girmez.
 Bu bir **araştırma prototipidir**. Özgünlük ve temel modele üstünlük henüz kanıtlanmış
 değildir. Dakika etiketi klinik tanı veya AHI ölçümü değildir.
 
+**27 Kasım 2026 tam gece deneyi:** yeni kişisel düzeltme sürümünde ortalama F1 %62.32,
+standart CNN–HRV'de %58.27. Beş başlangıcın hepsinde artış var; ana güven aralığı sıfırı
+içeriyor ve SVM daha yüksek F1 veriyor. [Bütün sonuçlar ve sınırlamalar](docs/FULL_RESULTS.md).
+
 ## Başlangıç
 
 Python 3.12 önerilir. Windows PowerShell'de proje klasörünü açın:
@@ -108,7 +112,7 @@ Tam deney sonuçları hazır olduğunda VS Code terminalinde:
 ```
 
 Rapor: `runs/full_v1/sonuclar.html`. Sayısal ayrıntılar:
-`runs/full_v1/selected/test_summary.csv` ve `runs/full_v1/comparison_report.json`.
+`runs/full_v1/test_all_summary.csv` ve `runs/full_v1/comparison_report.json`.
 Sunumda doğrulamada seçilen aday, bütün modeller, beş başlangıç ve başarısız koşular
 birlikte gösterilir. Rapor başarı hedefinin karşılanıp karşılanmadığını açıkça yazar.
 
@@ -117,18 +121,29 @@ korur. `baseline_capacity` aynı 20.162 parametreye sahip olup geçmiş kullanma
 `delta` aynı değişimleri düz ekler; `context` geçmiş medyan/MAD değerlerini kullanır.
 İlk `pmhcf` de raporda kalır. Böylece yeni özelliklerin ve birleşimin katkısı ayrıştırılır.
 
+İlk doğrulama araması belirgin üstünlük sağlamadığı için test açılmadan
+`pmhcf_correction` eklendi: eğitilmiş standart model dondurulur ve kişisel 5/15 dakika
+değişimleri modelin logitine küçük, L2 ile düzenlileştirilmiş bir düzeltme ekler.
+Mevcut HRV'yi kullanan eşit boyutlu düzeltme, yalnız sabit kalibrasyon ve tek ölçek
+kontrolleri de raporlanır. Bu ek geliştirme [ayrı protokolle](docs/CORRECTION_AMENDMENT.md)
+kaydedildi. Son aday yalnız doğrulamada seçilir; bütün 14 modelin beş koşusu gösterilir.
+
 Deneyi yürütme sırası:
 
 ```powershell
 .\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage develop --device cuda
 .\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage train --device cuda
+.\.venv\Scripts\python.exe -u scripts/personalized_correction.py --stage train
 # Ayarlar ve model dosyaları kilitlendikten sonra:
 .\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage evaluate --device cpu
+.\.venv\Scripts\python.exe -u scripts/personalized_correction.py --stage evaluate
 .\.venv\Scripts\python.exe scripts/build_full_report.py
 ```
 
-Tamamlanmış eğitimler kontrollerden sonra yeniden kullanılır; yarım kalan bir eğitim
-klasörü sessizce ezilmez. GPU olmayan bilgisayarda `--device cpu` kullanılabilir.
+Tamamlanmış ana eğitimler kontrollerden sonra yeniden kullanılır; yarım kalan bir eğitim
+klasörü sessizce ezilmez. Düzeltme eğitimi, kilitlendiğinde tekrar çalıştırılmayı reddeder;
+hazır sonuçları göstermek için `sunum.ps1` kullanın. GPU olmayan bilgisayarda ana
+eğitim için `--device cpu` kullanılabilir.
 Bu bilgisayardaki CUDA ortamı için `requirements-gpu-lock.txt` kullanılır; eski
 `requirements-lock.txt` ilk CPU kurulumunun kaydıdır. Yeni ortamda GPU kurulumu:
 

@@ -1,0 +1,121 @@
+{
+  "selected_at_utc": "2026-11-26T23:29:44.023302+00:00",
+  "primary_candidate": "pmhcf",
+  "by_model": {
+    "baseline": {
+      "model": "baseline",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6417287582623783,
+      "mean_validation_ap": 0.6085389176965332
+    },
+    "baseline_capacity": {
+      "model": "baseline_capacity",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6397733385815354,
+      "mean_validation_ap": 0.5893705915034377
+    },
+    "delta": {
+      "model": "delta",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6464842356402276,
+      "mean_validation_ap": 0.605529089541635
+    },
+    "context": {
+      "model": "context",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6483620810816024,
+      "mean_validation_ap": 0.6488496828887202
+    },
+    "pmhcf": {
+      "model": "pmhcf",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6307455318075259,
+      "mean_validation_ap": 0.6132774154916039
+    },
+    "pmhcf_residual": {
+      "model": "pmhcf_residual",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6292519218452626,
+      "mean_validation_ap": 0.6184015210551712
+    }
+  },
+  "all_validation_scores": [
+    {
+      "model": "baseline",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6417287582623783,
+      "mean_validation_ap": 0.6085389176965332
+    },
+    {
+      "model": "baseline",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.6063896975479981,
+      "mean_validation_ap": 0.39521211797983
+    },
+    {
+      "model": "baseline_capacity",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6397733385815354,
+      "mean_validation_ap": 0.5893705915034377
+    },
+    {
+      "model": "baseline_capacity",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.6306813124349007,
+      "mean_validation_ap": 0.6137160534143928
+    },
+    {
+      "model": "delta",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6464842356402276,
+      "mean_validation_ap": 0.605529089541635
+    },
+    {
+      "model": "delta",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.6361950083055611,
+      "mean_validation_ap": 0.5960455124721795
+    },
+    {
+      "model": "context",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6483620810816024,
+      "mean_validation_ap": 0.6488496828887202
+    },
+    {
+      "model": "context",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.6444379603693329,
+      "mean_validation_ap": 0.6058146231928676
+    },
+    {
+      "model": "pmhcf",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6307455318075259,
+      "mean_validation_ap": 0.6132774154916039
+    },
+    {
+      "model": "pmhcf",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.5773333782366279,
+      "mean_validation_ap": 0.3813848497295206
+    },
+    {
+      "model": "pmhcf_residual",
+      "learning_rate": 0.001,
+      "mean_validation_f1": 0.6292519218452626,
+      "mean_validation_ap": 0.6184015210551712
+    },
+    {
+      "model": "pmhcf_residual",
+      "learning_rate": 0.0003,
+      "mean_validation_f1": 0.6241711832336482,
+      "mean_validation_ap": 0.5409154551272357
+    }
+  ],
+  "selection_seeds": [
+    42,
+    43
+  ],
+  "rule": "mean validation F1, then AP, then lr=0.001; no test metrics"
+}

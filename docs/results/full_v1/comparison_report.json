@@ -1,0 +1,369 @@
+{
+  "primary_candidate": "pmhcf_correction",
+  "selection": "validation only; seeds 42,43",
+  "mean_metrics": {
+    "baseline": {
+      "f1": 0.5827192418858388,
+      "sensitivity": 0.7752931978107898,
+      "specificity": 0.4560641812175555,
+      "average_precision": 0.5757549695341855,
+      "auroc": 0.6903659544070716
+    },
+    "baseline_capacity": {
+      "f1": 0.5920620967498917,
+      "sensitivity": 0.8190774042220484,
+      "specificity": 0.4242567248702218,
+      "average_precision": 0.5961024602425048,
+      "auroc": 0.71911917234183
+    },
+    "bias_correction": {
+      "f1": 0.588525300719531,
+      "sensitivity": 0.778889757623143,
+      "specificity": 0.4655969797074092,
+      "average_precision": 0.5757549695341855,
+      "auroc": 0.6903659544070716
+    },
+    "context": {
+      "f1": 0.6447822981202639,
+      "sensitivity": 0.8648944487881158,
+      "specificity": 0.505615856536102,
+      "average_precision": 0.688205949446942,
+      "auroc": 0.7914979737665214
+    },
+    "current_correction": {
+      "f1": 0.5923190372583739,
+      "sensitivity": 0.7691946833463643,
+      "specificity": 0.49108069844266167,
+      "average_precision": 0.5783030805653929,
+      "auroc": 0.6958610080949715
+    },
+    "delta": {
+      "f1": 0.5677633239170106,
+      "sensitivity": 0.7859265050820954,
+      "specificity": 0.4000943841434639,
+      "average_precision": 0.6060865334858148,
+      "auroc": 0.7028676470859542
+    },
+    "knn": {
+      "f1": 0.6429638482222886,
+      "sensitivity": 0.841282251759187,
+      "specificity": 0.5318546484190656,
+      "average_precision": 0.4932145818958138,
+      "auroc": 0.6959103771270101
+    },
+    "pmhcf": {
+      "f1": 0.5766545781781403,
+      "sensitivity": 0.7713838936669273,
+      "specificity": 0.45181689476168,
+      "average_precision": 0.6136725917138002,
+      "auroc": 0.6989984506684191
+    },
+    "pmhcf_correction": {
+      "f1": 0.6231640542827984,
+      "sensitivity": 0.8218921032056293,
+      "specificity": 0.5041057102406795,
+      "average_precision": 0.646112678521605,
+      "auroc": 0.7508986233862359
+    },
+    "pmhcf_correction15": {
+      "f1": 0.6216998752032117,
+      "sensitivity": 0.8251759186864739,
+      "specificity": 0.4954223690420009,
+      "average_precision": 0.6408347147019446,
+      "auroc": 0.7468541263175683
+    },
+    "pmhcf_correction5": {
+      "f1": 0.6160007800864717,
+      "sensitivity": 0.8379984362783425,
+      "specificity": 0.4640868334119868,
+      "average_precision": 0.6320884110695397,
+      "auroc": 0.7403881114352773
+    },
+    "pmhcf_residual": {
+      "f1": 0.6012665721981858,
+      "sensitivity": 0.7893666927286943,
+      "specificity": 0.4913638508730533,
+      "average_precision": 0.6224935065525987,
+      "auroc": 0.7200635672409537
+    },
+    "rf": {
+      "f1": 0.5997258368715626,
+      "sensitivity": 0.9659108678655199,
+      "specificity": 0.24228409627182632,
+      "average_precision": 0.6823869392547701,
+      "auroc": 0.7857472932819374
+    },
+    "svm": {
+      "f1": 0.6703935355368271,
+      "sensitivity": 0.9563721657544957,
+      "specificity": 0.4587069372345446,
+      "average_precision": 0.6605745349081352,
+      "auroc": 0.8045532416230383
+    }
+  },
+  "standard_deviations": {
+    "baseline": {
+      "f1": 0.025259688609326716,
+      "sensitivity": 0.12121188201511801,
+      "specificity": 0.2356308695300909,
+      "average_precision": 0.04747603030998029,
+      "auroc": 0.028838360691155366
+    },
+    "baseline_capacity": {
+      "f1": 0.02822729847647634,
+      "sensitivity": 0.01518703025466481,
+      "specificity": 0.09220768068815823,
+      "average_precision": 0.04145500006953005,
+      "auroc": 0.027404818507713657
+    },
+    "bias_correction": {
+      "f1": 0.03252061658023706,
+      "sensitivity": 0.10164701977882565,
+      "specificity": 0.2199407754839191,
+      "average_precision": 0.04747603030998029,
+      "auroc": 0.028838360691155366
+    },
+    "context": {
+      "f1": 0.014558941062952607,
+      "sensitivity": 0.03731450771588745,
+      "specificity": 0.06229049572863871,
+      "average_precision": 0.03758648722910823,
+      "auroc": 0.033993348790343984
+    },
+    "current_correction": {
+      "f1": 0.03320400542724404,
+      "sensitivity": 0.07563346801189297,
+      "specificity": 0.18322792093289558,
+      "average_precision": 0.04744307292053837,
+      "auroc": 0.028332928392714885
+    },
+    "delta": {
+      "f1": 0.030349914565574943,
+      "sensitivity": 0.09416052245640426,
+      "specificity": 0.19616564097871478,
+      "average_precision": 0.03636939240730299,
+      "auroc": 0.03075513649572495
+    },
+    "knn": {
+      "f1": 0.0,
+      "sensitivity": 0.0,
+      "specificity": 0.0,
+      "average_precision": 0.0,
+      "auroc": 0.0
+    },
+    "pmhcf": {
+      "f1": 0.02980202398312557,
+      "sensitivity": 0.06064992772760788,
+      "specificity": 0.11348766051336415,
+      "average_precision": 0.033466362099649045,
+      "auroc": 0.013220299509837705
+    },
+    "pmhcf_correction": {
+      "f1": 0.029637068440068345,
+      "sensitivity": 0.02717683459857326,
+      "specificity": 0.09264946750047241,
+      "average_precision": 0.04165672164847671,
+      "auroc": 0.03359369295925861
+    },
+    "pmhcf_correction15": {
+      "f1": 0.0299827110209873,
+      "sensitivity": 0.04605883678221112,
+      "specificity": 0.11267367791237196,
+      "average_precision": 0.04027974181648113,
+      "auroc": 0.03419237767120946
+    },
+    "pmhcf_correction5": {
+      "f1": 0.021983657281333134,
+      "sensitivity": 0.06839472563058846,
+      "specificity": 0.1294016589127836,
+      "average_precision": 0.042839281629351626,
+      "auroc": 0.034583636363680476
+    },
+    "pmhcf_residual": {
+      "f1": 0.022083007733067553,
+      "sensitivity": 0.056439305077205106,
+      "specificity": 0.12301091247406408,
+      "average_precision": 0.025447168885775785,
+      "auroc": 0.025851839761361132
+    },
+    "rf": {
+      "f1": 0.0036396339797669566,
+      "sensitivity": 0.004047593152633221,
+      "specificity": 0.012883522014897956,
+      "average_precision": 0.004088071947684228,
+      "auroc": 0.002814817070190272
+    },
+    "svm": {
+      "f1": 0.00010119955265160477,
+      "sensitivity": 0.00034965879241592707,
+      "specificity": 0.0005779824782404876,
+      "average_precision": 1.0697216797076635e-05,
+      "auroc": 7.65681437259084e-06
+    }
+  },
+  "comparisons": {
+    "baseline": {
+      "base": "baseline",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.04044481239695956,
+      "ci95": [
+        -0.0325470209343969,
+        0.1260920397328754
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "baseline_capacity": {
+      "base": "baseline_capacity",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.031101957532906697,
+      "ci95": [
+        -0.012025505630285194,
+        0.09180753470883528
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "delta": {
+      "base": "delta",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.05540073036578783,
+      "ci95": [
+        -0.0022184059831170813,
+        0.1518139124628453
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "context": {
+      "base": "context",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": -0.021618243837465467,
+      "ci95": [
+        -0.15303847803637005,
+        0.015632808946144106
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "current_correction": {
+      "base": "current_correction",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.030845017024424458,
+      "ci95": [
+        7.417414866121383e-05,
+        0.08922019588178931
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "bias_correction": {
+      "base": "bias_correction",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.03463875356326733,
+      "ci95": [
+        -0.027036731263508414,
+        0.1055639275808803
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "pmhcf_correction5": {
+      "base": "pmhcf_correction5",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.00716327419632663,
+      "ci95": [
+        -0.06115981054923194,
+        0.03048218274620713
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    },
+    "pmhcf_correction15": {
+      "base": "pmhcf_correction15",
+      "candidate": "pmhcf_correction",
+      "mean_f1_difference": 0.0014641790795867139,
+      "ci95": [
+        -0.02998594382265217,
+        0.012017434032061356
+      ],
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "n_groups": 5,
+      "repetitions": 5000,
+      "bootstrap_seed": 20261127,
+      "method": "Paired two-way resampling of inferred subject groups and training seeds; mean minute-level F1 difference."
+    }
+  },
+  "target_met": true,
+  "positive_ci_and_target": false,
+  "note": "Inferred identities, one small held-out group split, exploratory research; not clinical validation."
+}

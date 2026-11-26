@@ -1,0 +1,7 @@
+{
+  "checked_runs": 70,
+  "identical_test_samples": 3398,
+  "all_confusion_counts_verified": true,
+  "all_thresholds_verified": true,
+  "all_five_paired_gains_positive": true
+}

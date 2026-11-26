@@ -1,0 +1,43 @@
+{
+  "dataset_fingerprint": "904d785edf554d5a9eeb7ce44b958bfaed3ea02c8f47c95c74eb197077ca6cad",
+  "split_sha256": "d446f81f4abf42f01624c8a174a557ad5c8a67ad867c8effc551f7e52f3cd113",
+  "models": [
+    "baseline",
+    "baseline_capacity",
+    "delta",
+    "context",
+    "pmhcf",
+    "pmhcf_residual"
+  ],
+  "rates": [
+    0.001,
+    0.0003
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "settings": {
+    "epochs": 30,
+    "batch_size": 64,
+    "patience": 7
+  },
+  "source_sha256": {
+    "src\\pmhcf\\cli.py": "0635ea73dd4e98c0f95234dbe99f5418985c934e7460d80a969fac686f1c5fbd",
+    "src\\pmhcf\\data.py": "407b5be4f18082467d6b2b136640fecd5a6e5c414a72bdbfda315736fb62718d",
+    "src\\pmhcf\\demo.py": "8010bfe7b4402192463520de9c614138ad87ecabd46dad0cfc018e87eb7b889c",
+    "src\\pmhcf\\experiment.py": "a2a2faa31c205f3fd41bc328b8cc524fbc3c087a1819916345db5996aba95315",
+    "src\\pmhcf\\features.py": "bbc43922a75799b9302aa1b8f5a55c13aa0796e51e899a0d2844ad8fd7a8d2ae",
+    "src\\pmhcf\\io.py": "58024d50788952f7811cd59fbe538ae58436ecc407d0216ec8c11d3babe960fd",
+    "src\\pmhcf\\metrics.py": "1b77db5ba89a468b45b3ec63771b540605b8d901ef994d583ee6513d3a02b4cc",
+    "src\\pmhcf\\models.py": "bd841dc52b2bcaf67e3a190069f7377e88375eae2482d1487402e9b2f05a38c3",
+    "src\\pmhcf\\splits.py": "22689c0291bb00abd67504c67cd617eef83e00d987b9068d5604d978fe12d423",
+    "src\\pmhcf\\__init__.py": "6880ba6d8d3f783671a81bd20c9bc5326f0eb41557af49257ccbb0486a5af3d3",
+    "src\\pmhcf\\__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279"
+  },
+  "protocol_sha256": "fab70d8347b7961f230b75b7a5578f84888e8b5e32580650575176c9c6071acb",
+  "locked_at_utc": "2026-11-26T23:11:38.703556+00:00"
+}

@@ -1,0 +1,141 @@
+{
+  "selected_at_utc": "2026-11-26T23:39:06.839768+00:00",
+  "primary_candidate": "pmhcf_correction",
+  "previous_primary_candidate": "pmhcf",
+  "by_model": {
+    "pmhcf_correction": {
+      "model": "pmhcf_correction",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.669226167447592,
+      "mean_validation_ap": 0.6374326690098668
+    },
+    "current_correction": {
+      "model": "current_correction",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6407888434522837,
+      "mean_validation_ap": 0.6059607656102952
+    },
+    "bias_correction": {
+      "model": "bias_correction",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6413531024570215,
+      "mean_validation_ap": 0.6085337114108779
+    },
+    "pmhcf_correction5": {
+      "model": "pmhcf_correction5",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.6567390695424105,
+      "mean_validation_ap": 0.6147443376616131
+    },
+    "pmhcf_correction15": {
+      "model": "pmhcf_correction15",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.6648377654783864,
+      "mean_validation_ap": 0.6403197071041979
+    }
+  },
+  "all_validation_scores": [
+    {
+      "model": "pmhcf_correction",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.669226167447592,
+      "mean_validation_ap": 0.6374326690098668
+    },
+    {
+      "model": "pmhcf_correction",
+      "penalty": 0.01,
+      "mean_validation_f1": 0.6533603786342124,
+      "mean_validation_ap": 0.633765575451838
+    },
+    {
+      "model": "pmhcf_correction",
+      "penalty": 0.1,
+      "mean_validation_f1": 0.645241482816518,
+      "mean_validation_ap": 0.6314932064822084
+    },
+    {
+      "model": "pmhcf_correction",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6422005608056929,
+      "mean_validation_ap": 0.6166595010985669
+    },
+    {
+      "model": "current_correction",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.6256692287304533,
+      "mean_validation_ap": 0.5683564527207018
+    },
+    {
+      "model": "current_correction",
+      "penalty": 0.01,
+      "mean_validation_f1": 0.6306509399756988,
+      "mean_validation_ap": 0.577506324812202
+    },
+    {
+      "model": "current_correction",
+      "penalty": 0.1,
+      "mean_validation_f1": 0.6372978669789889,
+      "mean_validation_ap": 0.5964545124401995
+    },
+    {
+      "model": "current_correction",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6407888434522837,
+      "mean_validation_ap": 0.6059607656102952
+    },
+    {
+      "model": "bias_correction",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6413531024570215,
+      "mean_validation_ap": 0.6085337114108779
+    },
+    {
+      "model": "pmhcf_correction5",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.6567390695424105,
+      "mean_validation_ap": 0.6147443376616131
+    },
+    {
+      "model": "pmhcf_correction5",
+      "penalty": 0.01,
+      "mean_validation_f1": 0.6454761827394356,
+      "mean_validation_ap": 0.6146153001785626
+    },
+    {
+      "model": "pmhcf_correction5",
+      "penalty": 0.1,
+      "mean_validation_f1": 0.645123298270998,
+      "mean_validation_ap": 0.6224412655931939
+    },
+    {
+      "model": "pmhcf_correction5",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.6424146979731231,
+      "mean_validation_ap": 0.6137756233235779
+    },
+    {
+      "model": "pmhcf_correction15",
+      "penalty": 0.001,
+      "mean_validation_f1": 0.6648377654783864,
+      "mean_validation_ap": 0.6403197071041979
+    },
+    {
+      "model": "pmhcf_correction15",
+      "penalty": 0.01,
+      "mean_validation_f1": 0.6530718954248366,
+      "mean_validation_ap": 0.6349720053326504
+    },
+    {
+      "model": "pmhcf_correction15",
+      "penalty": 0.1,
+      "mean_validation_f1": 0.6473891438074819,
+      "mean_validation_ap": 0.6244712145270301
+    },
+    {
+      "model": "pmhcf_correction15",
+      "penalty": 1.0,
+      "mean_validation_f1": 0.642966128857206,
+      "mean_validation_ap": 0.611991228507443
+    }
+  ]
+}

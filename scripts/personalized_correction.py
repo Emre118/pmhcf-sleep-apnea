@@ -60,7 +60,10 @@ def apply_correction(x,offset,fit):
 
 
 def baseline_path(seed):
-    return ROOT/'selected'/f'baseline_seed{seed}'
+    selected=ROOT/'selected'/f'baseline_seed{seed}'
+    if (selected/'run.json').exists(): return selected
+    rate=read_json(ROOT/'selection.json')['by_model']['baseline']['learning_rate']
+    return ROOT/'development'/f'lr_{rate:g}'/f'baseline_seed{seed}'
 
 
 def get_base(corpus,partitions,seed,partition,features):
@@ -101,7 +104,9 @@ def train():
     write_json(ROOT/'correction_protocol_lock.json',{'locked_at_utc':datetime.now(timezone.utc).isoformat(),
         'amendment_sha256':digest_file('docs/CORRECTION_AMENDMENT.md'),
         'code_sha256':digest_file(__file__),'penalties':PENALTIES,'seeds':SEEDS,'models':NAMES,
-        'dataset_fingerprint':corpus.fingerprint,'base_test_lock_sha256':digest_file(ROOT/'test_lock.json')})
+        'dataset_fingerprint':corpus.fingerprint,
+        'baseline_sha256':{str(s):{'model':digest_file(baseline_path(s)/'model.pt'),
+                                  'metadata':digest_file(baseline_path(s)/'run.json')} for s in SEEDS}})
     offsets={seed:{part:get_base(corpus,parts,seed,part,features) for part in ('train','validation')} for seed in SEEDS}
     chosen={}; scores=[]
     for name in NAMES:

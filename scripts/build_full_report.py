@@ -1,7 +1,9 @@
 """Report every frozen model and paired seed/group uncertainty, without model selection."""
 from pathlib import Path
+import base64
 import html
 import json
+import sys
 import numpy as np
 import pandas as pd
 
@@ -93,7 +95,22 @@ def main():
     elif target: verdict='Ortalama başarı hedefi karşılandı; belirsizlik aralığı üstünlük iddiasını desteklemiyor.'
     elif gap.f1>0: verdict='Ortalama F1 arttı, ancak önceden belirlenen başarı koşullarının tamamı karşılanmadı.'
     else: verdict='Bu deneyde önerilen yöntem standart modeli geçmedi.'
-    bars=''.join(f'<div class="barrow"><span>{names[m]}</span><div class="track"><div style="width:{means.loc[m,"f1"]*100:.2f}%"></div></div><b>{means.loc[m,"f1"]*100:.2f}</b></div>' for m in names)
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig,ax=plt.subplots(figsize=(11,8),layout='constrained')
+    order=list(names); values=means.loc[order,'f1'].to_numpy()*100
+    errors=stds.loc[order,'f1'].to_numpy()*100
+    colors=['#087e8b' if m==primary else '#517ca8' for m in order]
+    ax.barh([names[m] for m in order],values,xerr=errors,color=colors,capsize=3)
+    ax.invert_yaxis(); ax.set_xlim(0,100); ax.set_xlabel('Apne F1 (%) — 5 başlangıç ortalaması ± standart sapma')
+    ax.set_title('Aynı ayrılmış test verisinde bütün modeller',loc='left',pad=15)
+    ax.xaxis.grid(True,alpha=.2); ax.set_axisbelow(True)
+    for i,(value,error) in enumerate(zip(values,errors)):
+        ax.text(min(value+error+1.5,94),i,f'{value:.2f}',va='center',fontsize=9)
+    ax.spines[['top','right']].set_visible(False)
+    figure=ROOT/'f1_karsilastirma.png'; fig.savefig(figure,dpi=170); plt.close(fig)
+    bars='<img alt="Bütün modellerin ortalama F1 ve standart sapması" style="width:100%;height:auto" src="data:image/png;base64,'+base64.b64encode(figure.read_bytes()).decode()+'">'
     split=json.loads(Path('configs/full_v1_split.json').read_text(encoding='utf-8'))
     page=f'''<!doctype html><html lang="tr"><meta charset="utf-8"><title>PMHCF — Tam gece deney sonuçları</title>
 <style>body{{font:16px system-ui;color:#182c44;background:#eef3f8;margin:0}}main{{max-width:1060px;margin:35px auto;background:white;padding:38px;border-radius:16px}}h1{{font-size:30px}}h2{{font-size:21px;margin-top:32px}}.notice{{padding:20px;background:#eff4ff;border-left:5px solid #386cca;line-height:1.6}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #dce4ef}}th{{background:#edf2f7}}.primary{{font-weight:700;background:#eef7ff}}small{{color:#506477}}.barrow{{display:grid;grid-template-columns:240px 1fr 55px;gap:14px;align-items:center;margin:12px 0}}.track{{background:#e7eef6;border-radius:5px;overflow:hidden}}.track div{{background:#3976b7;height:18px}}p,li{{line-height:1.6}}code{{background:#edf2f7;padding:2px 5px}}@media(max-width:700px){{main{{padding:16px}}.barrow{{grid-template-columns:160px 1fr 40px}}table{{font-size:12px}}}}@media print{{body{{background:white}}main{{margin:0;padding:15px}}}}</style>
@@ -110,11 +127,13 @@ Eşleştirilmiş %95 bootstrap aralığı: [{ci[0]*100:+.2f}, {ci[1]*100:+.2f}] 
 <li>Aynı parametre sayılı kontrol, ek kapasitenin etkisini; delta/context kontrolleri özel birleşimin katkısını sınar.</li>
 <li>İlk doğrulama aramasında üstünlük görülmeyince, test açılmadan ek bir düzeltme deneyi yapıldı. Dondurulmuş standart modele kişisel değişimler eklenerek dört L2 cezası doğrulamada karşılaştırıldı. Mevcut HRV, sabit kalibrasyon ve tek ölçek kontrolleri de rapora dahil edildi.</li>
 <li>Başarı hedefi: F1 artışı en az 2 yüzde puan, duyarlılık/özgüllükte 2 yüzde puandan büyük kayıp olmaması.</li></ul>
-<h2>Sınırlar</h2><p>Kişi grupları yayımlanmış çıkarımlara dayanır; veri sağlayıcısından doğrulanmış kimlikler değildir. Testte yalnız {comparisons['baseline']['n_groups']} çıkarılmış kişi grubu vardır. Güven aralığı keşifseldir ve model seçiminin belirsizliğini kapsamaz. Doğrulama grubu ek geliştirmede tekrar kullanıldı. Bu çalışma özgünlük, dış veri başarısı veya klinik tanı doğrulaması sağlamaz. HRV, uzman denetimli NN aralıkları yerine otomatik R-tepelerinden hesaplanmıştır.</p>
+<h2>Sınırlar</h2><p>Kişi grupları yayımlanmış çıkarımlara dayanır; veri sağlayıcısından doğrulanmış kimlikler değildir. Testte yalnız {comparisons['baseline']['n_groups']} çıkarılmış kişi grubu vardır. Güven aralığı keşifseldir ve model seçiminin belirsizliğini kapsamaz; ikincil karşılaştırmalar için çoklu karşılaştırma düzeltmesi yapılmadı. Doğrulama grubu ek geliştirmede tekrar kullanıldı. Bu çalışma özgünlük, dış veri başarısı veya klinik tanı doğrulaması sağlamaz. HRV, uzman denetimli NN aralıkları yerine otomatik R-tepelerinden hesaplanmıştır.</p>
 <p>Test kayıtları: {html.escape(', '.join(split['records']['test']))}. Önceki 360 dakikalık denemenin skorları bu tabloya dahil değildir.</p>
 <p><a href="https://physionet.org/content/apnea-ecg/1.0.0/">Veri kaynağı</a> · <a href="https://www.mdpi.com/1424-8220/22/2/510">Kişi grubu çıkarımlarının kaynağı (Tablo 1)</a></p></main></html>'''
     (ROOT/'sonuclar.html').write_text(page,encoding='utf-8')
     print(verdict,flush=True); print('F1 difference',gap.f1,'CI',ci,flush=True)
 
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    main()
