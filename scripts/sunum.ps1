@@ -8,6 +8,10 @@ if (-not (Test-Path -LiteralPath 'runs\full_v1\test_lock.json')) {
 if ($YenidenHesapla) {
     & $python -m pmhcf evaluate --data data/processed_full_v1 --runs runs/full_v1/selected
     if ($LASTEXITCODE -ne 0) { throw 'Degerlendirme tamamlanamadi.' }
+    if (Test-Path -LiteralPath 'runs\full_v1\correction_lock.json') {
+        & $python scripts/personalized_correction.py --stage evaluate
+        if ($LASTEXITCODE -ne 0) { throw 'Kisisel duzeltme degerlendirmesi tamamlanamadi.' }
+    }
     & $python scripts/build_full_report.py
     if ($LASTEXITCODE -ne 0) { throw 'Rapor olusturulamadi.' }
 }

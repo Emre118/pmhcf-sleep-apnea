@@ -33,6 +33,9 @@ Tekrar kurulumda aynı Windows/CPU paketlerini kullanmak için önce
 
 ## Hemen çalıştır: yapay veri demosu
 
+Tam gece araştırma deneyi ve hocaya gösterim için aşağıdaki **Tam gece deneyi** bölümünü kullanın.
+Bu bölümdeki `demo` komutu yalnız yapay sinyallerle yazılım kontrolüdür.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pmhcf demo --out runs/demo
 ```
@@ -86,6 +89,57 @@ Tek koşuda standart sapmanın boş olması beklenir. `average_precision` PR eğ
 average-precision özetidir; trapez yöntemiyle hesaplanan PR alanı olarak adlandırılmaz.
 `compare` tek eşleştirilmiş başlangıç için grup bootstrap aralığı üretir;
 beş eğitim başlangıcının belirsizliğini tek başına temsil etmez.
+
+## Tam gece deneyi ve hocaya gösterim
+
+`full_v1` deneyi, 34 kaydın 16.556 tam dakikasını kullanır. Önceki altı kaydın
+ilk birer saatinden oluşan `real_smoke_balanced` çıktıları yalnız teknik denemedir.
+Yeni ayrım, yayımlanmış kişi çıkarımlarına göre grupludur; eski denemede görülen
+gruplar yeni testten dışlanır. Kişi kimlikleri sağlayıcı tarafından doğrulanmış değildir.
+
+Tam deney sonuçları hazır olduğunda VS Code terminalinde:
+
+```powershell
+# Beş başlangıcın ortalaması ve belirsizliği; HTML raporunu açar.
+.\scripts\sunum.ps1 -RaporAc
+
+# Kaydedilmiş modellerle gerçek test tahminlerini yeniden üretir; eğitim yapmaz.
+.\scripts\sunum.ps1 -YenidenHesapla -RaporAc
+```
+
+Rapor: `runs/full_v1/sonuclar.html`. Sayısal ayrıntılar:
+`runs/full_v1/selected/test_summary.csv` ve `runs/full_v1/comparison_report.json`.
+Sunumda doğrulamada seçilen aday, bütün modeller, beş başlangıç ve başarısız koşular
+birlikte gösterilir. Rapor başarı hedefinin karşılanıp karşılanmadığını açıkça yazar.
+
+Yeni aday `pmhcf_residual`, mevcut HRV bilgisini kişisel değişim karışımının yanında
+korur. `baseline_capacity` aynı 20.162 parametreye sahip olup geçmiş kullanmaz.
+`delta` aynı değişimleri düz ekler; `context` geçmiş medyan/MAD değerlerini kullanır.
+İlk `pmhcf` de raporda kalır. Böylece yeni özelliklerin ve birleşimin katkısı ayrıştırılır.
+
+Deneyi yürütme sırası:
+
+```powershell
+.\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage develop --device cuda
+.\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage train --device cuda
+# Ayarlar ve model dosyaları kilitlendikten sonra:
+.\.venv\Scripts\python.exe -u scripts/full_experiment.py --stage evaluate --device cpu
+.\.venv\Scripts\python.exe scripts/build_full_report.py
+```
+
+Tamamlanmış eğitimler kontrollerden sonra yeniden kullanılır; yarım kalan bir eğitim
+klasörü sessizce ezilmez. GPU olmayan bilgisayarda `--device cpu` kullanılabilir.
+Bu bilgisayardaki CUDA ortamı için `requirements-gpu-lock.txt` kullanılır; eski
+`requirements-lock.txt` ilk CPU kurulumunun kaydıdır. Yeni ortamda GPU kurulumu:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-gpu-lock.txt
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+[Eğitim öncesi deney protokolü](docs/FULL_EXPERIMENT_PROTOCOL.md) ayar aramasını,
+test ayrımını ve başarı hedefini açıklar. Öğrenme hızları doğrulamada seçilir;
+test puanına göre seçim yapılmaz. Çıktıların klinik tanı amacı yoktur.
 
 ## Sızıntıyı önleyen kurallar ve sınırlar
 
