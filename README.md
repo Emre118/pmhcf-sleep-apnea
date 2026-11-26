@@ -26,8 +26,88 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pmhcf --help
 ```
 
-Bu bilgisayarda `.venv` hazırlandıysa ilk iki adımı yeniden uygulamak gerekmez.
-Çalışma komutları ve doğrulama bilgileri uygulama tamamlandığında bu kılavuzda yer alır.
+Bu bilgisayarda `.venv` hazırdır; ilk iki adımı yeniden uygulamak gerekmez.
+Etkinleştirme komutu veya PowerShell güvenlik ayarı değişikliği gerekmez.
+Tekrar kurulumda aynı Windows/CPU paketlerini kullanmak için önce
+`pip install -r requirements-lock.txt`, sonra `pip install -e ".[dev]"` çalıştırılabilir.
+
+## Hemen çalıştır: yapay veri demosu
+
+```powershell
+.\.venv\Scripts\python.exe -m pmhcf demo --out runs/demo
+```
+
+Veri üretir; baseline, delta, PMHCF, KNN, SVM ve Random Forest modellerini eğitir;
+kaydedip yeniden yükler; değerlendirme CSV/JSON dosyalarını oluşturur.
+Bu veriler yapaydır: **çıkan başarı sayıları bilimsel bulgu değildir**.
+Çıktı klasörü varsa yeni bir ad seçin; deneyler sessizce ezilmez.
+
+## Gerçek veriyle deney
+
+```powershell
+# Varsayılan: 34 öğrenme kaydı (bilinen tekrar c06 hariç).
+.\.venv\Scripts\python.exe -m pmhcf download
+.\.venv\Scripts\python.exe -m pmhcf prepare
+.\.venv\Scripts\python.exe -m pmhcf split
+
+# Önce geliştirme: test performansı burada hesaplanmaz.
+.\.venv\Scripts\python.exe -m pmhcf train --out runs/experiment01 --seeds 42,43,44,45,46
+
+# Model ve ayarlar kesinleştikten sonra bir kez kilitli test:
+.\.venv\Scripts\python.exe -m pmhcf evaluate --runs runs/experiment01
+
+# Aynı eğitim başlangıcındaki iki modelin eşleştirilmiş karşılaştırması:
+.\.venv\Scripts\python.exe -m pmhcf compare --base runs/experiment01/baseline_seed42/test_predictions.csv --candidate runs/experiment01/pmhcf_seed42/test_predictions.csv --out runs/experiment01/comparison_seed42.json
+```
+
+İndirme sürüm 1.0.0'a sabitlenir; dosyalar sağlayıcının SHA256 listesiyle doğrulanır.
+Tam veri hazırlama/eğitim süresi donanıma bağlıdır. Varsayılan CPU, parti boyutu 32,
+20 dönem ve doğrulama kaybına göre erken durdurmadır. CUDA ortamı ayrıca kurulmuşsa
+`train` ve `evaluate` için `--device cuda` kullanılabilir.
+
+`--records a01,a02,a03,c01,c02,c03` indirme/hazırlamayı sınırlar.
+`prepare --max-minutes 60` yalnız teknik deneme içindir; tam araştırmada kullanılmaz.
+
+## Karşılaştırmalar ve sonuçlar
+
+`train --models cnn,hrv,baseline,context,delta,pmhcf,pmhcf5,pmhcf15,knn,svm,rf`
+ile bütün kontroller seçilebilir. Varsayılan altı modeldir.
+
+- **baseline**: CNN + mevcut HRV, yan yana ekleme.
+- **context**: aynı geçmişe erişen medyan/MAD kontrolü.
+- **delta**: PMHCF ile aynı kişisel değişim bilgisi, düz birleştirme.
+- **pmhcf**: mevcut/5/15 dakika bilgisinin maskeli, öğrenilebilir ağırlıklandırması.
+- **pmhcf5 / pmhcf15**: yalnız bir geçmiş ölçeği.
+
+Her model klasöründe ağırlıklar, `run.json` (ayarlar, ölçekleme, ayrım, paketler),
+eğitim geçmişi ve değerlendirmeden sonra dakika tahminleri yer alır.
+Deney klasöründeki `test_summary.csv` koşuları; `test_mean_std.csv` ortalama/SS'yi verir.
+Tek koşuda standart sapmanın boş olması beklenir. `average_precision` PR eğrisinin
+average-precision özetidir; trapez yöntemiyle hesaplanan PR alanı olarak adlandırılmaz.
+`compare` tek eşleştirilmiş başlangıç için grup bootstrap aralığı üretir;
+beş eğitim başlangıcının belirsizliğini tek başına temsil etmez.
+
+## Sızıntıyı önleyen kurallar ve sınırlar
+
+- Kayıtlar bölünür, dakikalar rastgele dağıtılmaz. `--groups` ile doğrulanmış kişi
+  eşlemesi verilmezse sonuçlar kişi bağımsızlığı iddiası taşımaz.
+- Ayrım, 100 deterministik grup adayı arasında sınıf oranları dengelenerek seçilir;
+  hiçbir model puanı kullanılmaz. Tüm modeller aynı kilitli ayrımı kullanır.
+- Ölçekleme/eksik değer doldurma yalnız eğitimde öğrenilir. Referanslar her kayıt
+  içinde yalnız geçmiş dakikalardan gelir; boşluklar zaman damgasıyla değerlendirilir.
+- Otomatik XQRS ve basit RR aralığı denetimi başlangıç uygulamasıdır. Ektopik
+  atışları uzman düzeyinde ayırmaz. Eksik HRV silinmez; maskeyle belirtilir.
+- Skor farkı görülmesi özgünlük veya klinik yarar kanıtı değildir. Kişi eşleme,
+  tam veri, 5 koşu, kapasite eşleme, uzman sinyal denetimi ve dış veri çalışması gerekir.
+- Yalnız kendi ürettiğiniz model dosyalarını yükleyin; dışarıdan gelen joblib dosyaları çalıştırılabilir kod içerebilir.
+
+## Test
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Yerelde yapılan kontroller ve sınırlı gerçek veri denemesi: [Doğrulama notları](docs/VALIDATION.md).
 
 ## Dosyalar
 

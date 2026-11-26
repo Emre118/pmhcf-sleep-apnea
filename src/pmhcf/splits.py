@@ -28,17 +28,25 @@ def make_split(corpus, path, groups_csv=None, seed=42):
         raise ValueError("At least 6 independent groups required for train/validation/test.")
     groups = corpus.index.record.map(mapping).to_numpy()
     # Balance is a split-design check, never chosen from model/test performance.
+    # Merely containing both labels can leave training with a single apnea minute.
+    best = None
+    prevalence = float(corpus.labels.mean())
     for attempt in range(100):
         actual_seed = seed + attempt
         trainval, test = next(GroupShuffleSplit(n_splits=1, test_size=.2, random_state=actual_seed).split(groups, groups=groups))
         tr, va = next(GroupShuffleSplit(n_splits=1, test_size=.25, random_state=actual_seed).split(trainval, groups=groups[trainval]))
         selections = {"train": trainval[tr], "validation": trainval[va], "test": test}
         if all(len(np.unique(corpus.labels[idx])) == 2 for idx in selections.values()):
-            break
-    else:
+            imbalance = sum(abs(float(corpus.labels[idx].mean())-prevalence) for idx in selections.values())
+            if best is None or imbalance < best[0]:
+                best = (imbalance, actual_seed, selections)
+    if best is None:
         raise ValueError("Cannot create a group-disjoint split with both classes in each partition.")
+    imbalance, actual_seed, selections = best
     result = {"schema": 1, "dataset_fingerprint": corpus.fingerprint, "grouping": level,
-              "seed": actual_seed, "record_groups": mapping,
+              "seed": actual_seed, "requested_seed": seed, "balance_score": imbalance,
+              "split_rule": "minimize label-prevalence deviation over 100 group splits; no model scores used",
+              "record_groups": mapping,
               "records": {key: sorted(corpus.index.iloc[idx].record.unique().tolist()) for key, idx in selections.items()}}
     validate_split(corpus, result)
     write_json(path, result)

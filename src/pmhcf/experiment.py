@@ -144,7 +144,7 @@ def evaluate(data, run_dir, partition='test', device='cpu'):
     frame['sample_id']=frame.record+':'+frame.minute.astype(str)
     frame['group_id']=frame.record.map(meta['split']['record_groups'])
     frame['probability']=prob; frame['prediction']=(prob>=meta['threshold']).astype(int)
-    for key,value in {'dataset_fingerprint':corpus.fingerprint,'partition':partition,
+    for key,value in {'dataset_fingerprint':corpus.fingerprint,'dataset_kind':corpus.info['kind'],'partition':partition,
                       'grouping':meta['split']['grouping'],'model':meta['model'],'seed':meta['seed']}.items(): frame[key]=value
     frame.to_csv(run/f'{partition}_predictions.csv',index=False)
     result['per_group']={str(g):metrics(rows.label.to_numpy(),rows.probability.to_numpy(),meta['threshold']) for g,rows in frame.groupby('group_id')}

@@ -32,13 +32,13 @@ def choose_threshold(y_validation, probability):
 def paired_bootstrap(base_path, candidate_path, repetitions=1000, seed=42):
     if repetitions<100: raise ValueError('Use at least 100 bootstrap replicates.')
     a=pd.read_csv(base_path); b=pd.read_csv(candidate_path)
-    required={'sample_id','group_id','label','prediction','dataset_fingerprint','partition','grouping','model','seed'}
+    required={'sample_id','group_id','label','prediction','dataset_fingerprint','dataset_kind','partition','grouping','model','seed'}
     if not required.issubset(a.columns) or not required.issubset(b.columns):
         raise ValueError('Prediction files do not match the evaluation schema.')
     if a.sample_id.duplicated().any() or b.sample_id.duplicated().any() or set(a.sample_id)!=set(b.sample_id):
         raise ValueError('Comparison requires exactly the same unique test samples.')
     a=a.sort_values('sample_id').reset_index(drop=True); b=b.sort_values('sample_id').reset_index(drop=True)
-    for col in ('group_id','label','dataset_fingerprint','partition','grouping','seed'):
+    for col in ('group_id','label','dataset_fingerprint','dataset_kind','partition','grouping','seed'):
         if not a[col].equals(b[col]): raise ValueError(f'Mismatched paired metadata: {col}')
     if set(a.partition) != {'test'}: raise ValueError('This command reports held-out test comparisons only.')
     groups=a.group_id.unique()
@@ -53,5 +53,5 @@ def paired_bootstrap(base_path, candidate_path, repetitions=1000, seed=42):
         idx=np.concatenate([indices[g] for g in rng.choice(groups,len(groups),replace=True)])
         diffs.append(f1(y[idx],pb[idx])-f1(y[idx],pa[idx]))
     return {'metric':'apnea_f1','difference':f1(y,pb)-f1(y,pa),'ci95':np.quantile(diffs,[.025,.975]).tolist(),
-            'n_groups':len(groups),'grouping':str(a.grouping.iloc[0]),'repetitions':repetitions,
+            'n_groups':len(groups),'grouping':str(a.grouping.iloc[0]),'dataset_kind':str(a.dataset_kind.iloc[0]),'repetitions':repetitions,
             'note':'Conditional on this paired training seed; not uncertainty across training seeds. Record groups do not establish subject independence.'}

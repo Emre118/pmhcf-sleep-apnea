@@ -19,11 +19,30 @@ def validate_record_names(records):
 
 
 def download(raw_dir, records=DEFAULT_RECORDS):
-    import wfdb
+    import urllib.request
     validate_record_names(records)
-    Path(raw_dir).mkdir(parents=True, exist_ok=True)
+    raw_dir = Path(raw_dir)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    base = "https://physionet.org/files/apnea-ecg/1.0.0/"
+    # Explicit version and public checksums; urllib uses the platform CA trust store.
+    # TLS validation remains enabled. Never infer/download a newer database version.
+    with urllib.request.urlopen(base + "SHA256SUMS.txt", timeout=30) as response:
+        checksums = {line.split()[1].lstrip('*'): line.split()[0]
+                     for line in response.read().decode().splitlines() if len(line.split()) == 2}
     files = [f"{record}.{ext}" for record in records for ext in ("dat", "hea", "apn")]
-    wfdb.dl_files("apnea-ecg/1.0.0", str(raw_dir), files, keep_subdirs=False, overwrite=False)
+    for filename in files:
+        expected = checksums.get(filename)
+        if expected is None: raise ValueError(f"No official checksum/annotation available: {filename}")
+        target = raw_dir / filename
+        if target.exists():
+            if digest_file(target) != expected: raise ValueError(f"Existing file failed checksum: {target}")
+            continue
+        temporary = target.with_suffix(target.suffix + '.part')
+        print(f"Downloading {filename}", flush=True)
+        with urllib.request.urlopen(base + filename, timeout=30) as response, temporary.open('wb') as stream:
+            for chunk in iter(lambda: response.read(1024*1024), b''): stream.write(chunk)
+        if digest_file(temporary) != expected: raise ValueError(f"Download failed checksum: {filename}")
+        temporary.replace(target)
 
 
 def normalize_window(signal):

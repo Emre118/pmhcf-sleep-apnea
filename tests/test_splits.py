@@ -34,3 +34,12 @@ def test_cannot_overwrite_locked_split(tmp_path):
 def test_missing_subject_ids_rejected(tmp_path):
     path=tmp_path/'groups.csv'; pd.DataFrame({'record':['a01'],'group_id':['p1']}).to_csv(path,index=False)
     with pytest.raises(ValueError): make_split(corpus(),tmp_path/'s.json',path)
+
+
+def test_prevalence_balancing_avoids_single_apnea_training_minute(tmp_path):
+    counts=[47,39,47,0,1,0]
+    c=SimpleNamespace(index=pd.DataFrame({'record':np.repeat(['a01','a02','a03','c01','c02','c03'],60)}),
+                      labels=np.concatenate([np.r_[np.ones(n),np.zeros(60-n)] for n in counts]),fingerprint='balanced')
+    s=make_split(c,tmp_path/'split.json')
+    ids=validate_split(c,s)
+    assert .1 < c.labels[ids['train']].mean() < .7
