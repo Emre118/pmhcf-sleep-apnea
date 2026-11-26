@@ -3,7 +3,8 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset
 
-NEURAL_MODELS = ('cnn', 'hrv', 'baseline', 'context', 'delta', 'pmhcf', 'pmhcf5', 'pmhcf15')
+NEURAL_MODELS = ('cnn', 'hrv', 'baseline', 'context', 'delta', 'pmhcf', 'pmhcf5', 'pmhcf15',
+                 'pmhcf_residual', 'pmhcf_residual5', 'pmhcf_residual15', 'baseline_capacity')
 TRADITIONAL_MODELS = ('knn', 'svm', 'rf')
 ALL_MODELS = NEURAL_MODELS + TRADITIONAL_MODELS
 
@@ -54,15 +55,19 @@ class FusionModel(nn.Module):
         elif name == 'delta':
             self.extra = feature_mlp(10)  # identical delta/mask inputs to PMHCF
             classifier_width += 32
-        elif name.startswith('pmhcf'):
+        elif name.startswith('pmhcf') or name == 'baseline_capacity':
             self.temporal = nn.ModuleList([feature_mlp(4),feature_mlp(4)])
             self.gate = nn.Linear(32,1)
+            # Preserve absolute current HRV as well as the personalized mixture.
+            # The capacity control has exactly the same trainable architecture.
+            if name.startswith('pmhcf_residual') or name == 'baseline_capacity':
+                classifier_width += 32
         self.classifier = nn.Sequential(nn.Linear(classifier_width,32),nn.ReLU(),nn.Dropout(.1),nn.Linear(32,1))
 
     def temporal_fusion(self, current_embedding, delta, mask):
         enabled = mask.bool().clone()
-        if self.name == 'pmhcf5': enabled[:,1] = False
-        if self.name == 'pmhcf15': enabled[:,0] = False
+        if self.name in ('pmhcf5', 'pmhcf_residual5'): enabled[:,1] = False
+        if self.name in ('pmhcf15', 'pmhcf_residual15'): enabled[:,0] = False
         # Zero masked payloads before computing embeddings: missing history cannot leak through.
         delta = delta * enabled.unsqueeze(-1)
         tokens = torch.stack([current_embedding, self.temporal[0](delta[:,0]),self.temporal[1](delta[:,1])],dim=1)
@@ -76,9 +81,15 @@ class FusionModel(nn.Module):
         elif self.name == 'hrv': joined = self.hrv_encoder(current)
         else:
             h = self.hrv_encoder(current)
-            if self.name.startswith('pmhcf'):
+            absolute = h
+            if self.name == 'baseline_capacity':
+                repeated = current[:, :4].unsqueeze(1).expand(-1, 2, -1)
+                h, _ = self.temporal_fusion(h, repeated, torch.ones_like(mask))
+            elif self.name.startswith('pmhcf'):
                 h, _ = self.temporal_fusion(h,delta,mask)
             parts = [self.ecg_encoder(ecg), h]
+            if self.name.startswith('pmhcf_residual') or self.name == 'baseline_capacity':
+                parts.append(absolute)
             if self.name == 'context':
                 parts.append(self.extra(torch.cat([context.flatten(1),context_mask],dim=1)))
             elif self.name == 'delta':

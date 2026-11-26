@@ -31,3 +31,19 @@ def test_single_scale_masks_other_scale():
     model=FusionModel('pmhcf5').eval(); x=inputs()
     a=model(**x); x['delta'][:,1]=10000
     torch.testing.assert_close(a,model(**x))
+
+
+def test_capacity_control_has_same_size_but_cannot_use_history():
+    control = FusionModel('baseline_capacity').eval()
+    proposed = FusionModel('pmhcf_residual')
+    assert sum(p.numel() for p in control.parameters()) == sum(p.numel() for p in proposed.parameters())
+    x = inputs(); a = control(**x)
+    x['delta'].fill_(10000); x['mask'].zero_(); x['context'].fill_(10000)
+    torch.testing.assert_close(a, control(**x))
+
+
+@pytest.mark.parametrize('name', ['pmhcf_residual', 'pmhcf_residual5', 'pmhcf_residual15'])
+def test_residual_model_masks_unavailable_changes(name):
+    model = FusionModel(name).eval(); x = inputs(); x['mask'].zero_()
+    a = model(**x); x['delta'].fill_(10000)
+    torch.testing.assert_close(a, model(**x))

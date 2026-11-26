@@ -153,7 +153,8 @@ class Corpus:
             raise ValueError("Records must be contiguous in index.csv.")
         self.hrv, self.medians, self.mads, self.available = [np.concatenate(x) for x in (h, b, m, masks)]
         self.labels = self.index.label.to_numpy(dtype=np.int64)
+        self.record_ids = self.index.record.to_numpy()
+        self.row_ids = self.index.row.to_numpy(dtype=np.int64)
 
     def ecg(self, index):
-        row = self.index.iloc[index]
-        return np.array(self.signals[row.record][int(row.row)], copy=True)[None, :]
+        return np.array(self.signals[self.record_ids[index]][self.row_ids[index]], copy=True)[None, :]

@@ -22,6 +22,7 @@ def main():
     s.add_argument('--data',default='data/processed'); s.add_argument('--out',default='configs/split.json')
     s.add_argument('--groups',help='Verified record,group_id CSV; absent means record-level grouping only')
     s.add_argument('--seed',type=int,default=42)
+    s.add_argument('--test-exclude',type=comma,default=[],help='Previously inspected records/groups excluded from new test')
     t=commands.add_parser('train',help='Fit models and select thresholds on validation only')
     t.add_argument('--data',default='data/processed'); t.add_argument('--split',default='configs/split.json')
     t.add_argument('--out',required=True); t.add_argument('--models',type=comma,default=comma('baseline,delta,pmhcf,knn,svm,rf'))
@@ -44,7 +45,7 @@ def main():
             if args.max_minutes is not None and args.max_minutes<1: raise ValueError('max-minutes must be positive.')
             prepare(args.raw,args.out,args.records,args.max_minutes)
         elif args.command=='split':
-            result=make_split(Corpus(args.data),args.out,args.groups,args.seed)
+            result=make_split(Corpus(args.data),args.out,args.groups,args.seed,args.test_exclude)
             print(f'Saved {args.out}; grouping: {result["grouping"]}')
         elif args.command=='train':
             from .experiment import train

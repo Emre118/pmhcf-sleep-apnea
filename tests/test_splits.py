@@ -36,6 +36,15 @@ def test_missing_subject_ids_rejected(tmp_path):
     with pytest.raises(ValueError): make_split(corpus(),tmp_path/'s.json',path)
 
 
+def test_previously_seen_groups_never_enter_new_test(tmp_path):
+    c = corpus()
+    s = make_split(c, tmp_path/'split.json', test_exclude_records=['c05','a01'])
+    assert not {'c05','c06','a01'} & set(s['records']['test'])
+    s['test_excluded_groups'].append(s['record_groups'][s['records']['test'][0]])
+    with pytest.raises(ValueError, match='Previously inspected'):
+        validate_split(c, s)
+
+
 def test_prevalence_balancing_avoids_single_apnea_training_minute(tmp_path):
     counts=[47,39,47,0,1,0]
     c=SimpleNamespace(index=pd.DataFrame({'record':np.repeat(['a01','a02','a03','c01','c02','c03'],60)}),

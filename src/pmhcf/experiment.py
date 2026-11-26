@@ -1,5 +1,6 @@
 """Training never computes test scores. Evaluation is a separate explicit action."""
 import copy
+import os
 import importlib.metadata
 import random
 import time
@@ -14,21 +15,25 @@ from sklearn.svm import SVC
 from torch.utils.data import DataLoader
 from .data import Corpus
 from .features import FeatureScaler
-from .io import empty_output, read_json, write_json
+from .io import digest_file, empty_output, read_json, write_json
 from .metrics import choose_threshold, metrics
 from .models import ALL_MODELS, TRADITIONAL_MODELS, FusionModel, WindowDataset
 from .splits import load_split, validate_split
 
 
 def seed_everything(seed):
+    os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
     torch.set_num_threads(min(torch.get_num_threads(),4))
     torch.use_deterministic_algorithms(True,warn_only=True)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
 
 
 def loader(corpus, features, indices, batch_size, shuffle=False):
-    return DataLoader(WindowDataset(corpus,features,indices),batch_size=batch_size,shuffle=shuffle,num_workers=0)
+    generator=torch.Generator().manual_seed(torch.initial_seed())
+    return DataLoader(WindowDataset(corpus,features,indices),batch_size=batch_size,shuffle=shuffle,num_workers=0,generator=generator)
 
 
 def predict_neural(model, batches, device):
@@ -115,8 +120,13 @@ def train(data, split_path, output, models=('baseline','delta','pmhcf','knn','sv
                       'dataset_fingerprint':corpus.fingerprint,'split':split,'scaler':scaler.to_dict(),
                       'threshold':threshold,'validation':validation,'parameters':parameters,
                       'training_seconds':time.perf_counter()-start,'versions':versions,
+                      'source_sha256':{p.name:digest_file(p) for p in Path(__file__).parent.glob('*.py')},
                       'settings':{'epochs':epochs,'batch_size':batch_size,'learning_rate':learning_rate,'patience':patience,'device':device}}
             write_json(run/'run.json',metadata); write_json(run/'history.json',history)
+            validation_rows = corpus.index.iloc[partitions['validation']].copy()
+            validation_rows['probability'] = prob
+            validation_rows['prediction'] = (prob >= threshold).astype(int)
+            validation_rows.to_csv(run/'validation_predictions.csv',index=False)
             summaries.append({'model':name,'seed':seed,**validation,'parameters':parameters})
             print(f'Saved {run} (validation F1={validation["f1"]:.3f}; test not evaluated)',flush=True)
     write_json(out/'validation_summary.json',summaries)
