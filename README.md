@@ -101,7 +101,7 @@ ilk birer saatinden oluşan `real_smoke_balanced` çıktıları yalnız teknik d
 Yeni ayrım, yayımlanmış kişi çıkarımlarına göre grupludur; eski denemede görülen
 gruplar yeni testten dışlanır. Kişi kimlikleri sağlayıcı tarafından doğrulanmış değildir.
 
-Tam deney sonuçları hazır olduğunda VS Code terminalinde:
+Tam deney sonuçları hazırdır. VS Code terminalinde:
 
 ```powershell
 # Beş başlangıcın ortalaması ve belirsizliği; HTML raporunu açar.
@@ -109,14 +109,20 @@ Tam deney sonuçları hazır olduğunda VS Code terminalinde:
 
 # Kaydedilmiş modellerle gerçek test tahminlerini yeniden üretir; eğitim yapmaz.
 .\scripts\sunum.ps1 -YenidenHesapla -RaporAc
+
+# Terminalde bütün modelleri de listelemek için:
+.\scripts\sunum.ps1 -TumModeller
 ```
 
 Rapor: `runs/full_v1/sonuclar.html`. Sayısal ayrıntılar:
 `runs/full_v1/test_all_summary.csv` ve `runs/full_v1/comparison_report.json`.
-Sunumda doğrulamada seçilen aday, bütün modeller, beş başlangıç ve başarısız koşular
-birlikte gösterilir. Rapor başarı hedefinin karşılanıp karşılanmadığını açıkça yazar.
+Raporun ilk ekranı yalnız ana kıyası gösterir: **eski sistem = `baseline` (Standart
+CNN–HRV)**; **yeni sistem = `pmhcf_correction` (PMHCF kişisel düzeltme)**. Yöntem farkı,
+F1, apneleri yakalama ve normal dakikaları ayırma oranları sade dille açıklanır.
+Bütün modeller, beş başlangıç ve başarısız koşular açılabilir ayrıntı bölümünde
+korunur. SVM gibi daha yüksek sonuç veren modeller ve belirsizlik ana sayfada da belirtilir.
 
-Yeni aday `pmhcf_residual`, mevcut HRV bilgisini kişisel değişim karışımının yanında
+Ara denemelerden `pmhcf_residual`, mevcut HRV bilgisini kişisel değişim karışımının yanında
 korur. `baseline_capacity` aynı 20.162 parametreye sahip olup geçmiş kullanmaz.
 `delta` aynı değişimleri düz ekler; `context` geçmiş medyan/MAD değerlerini kullanır.
 İlk `pmhcf` de raporda kalır. Böylece yeni özelliklerin ve birleşimin katkısı ayrıştırılır.

@@ -1,4 +1,4 @@
-param([switch]$YenidenHesapla, [switch]$RaporAc)
+param([switch]$YenidenHesapla, [switch]$RaporAc, [switch]$TumModeller)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $python = Join-Path (Get-Location) '.venv\Scripts\python.exe'
@@ -18,20 +18,25 @@ if ($YenidenHesapla) {
 $reportPath = 'runs\full_v1\comparison_report.json'
 if (-not (Test-Path -LiteralPath $reportPath)) { throw 'Tam deneyin test raporu henuz hazir degil.' }
 $report = Get-Content -LiteralPath $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
-Write-Host 'GERCEK EKG - TAM GECE DENEYI - 5 BASLANGIC' -ForegroundColor Cyan
-Write-Host ('Dogrulamada secilen aday: ' + $report.primary_candidate)
-$report.mean_metrics.PSObject.Properties | ForEach-Object {
+Write-Host 'ESKI VE YENI SISTEM - AYNI TEST VERISI - 5 BASLANGIC ORTALAMASI' -ForegroundColor Cyan
+$chosen = @('baseline', $report.primary_candidate)
+if ($TumModeller) { $chosen = @($report.mean_metrics.PSObject.Properties.Name) }
+$tableRows = foreach ($name in $chosen) {
+    $values = $report.mean_metrics.PSObject.Properties[$name].Value
+    $label = $name
+    if ($name -eq 'baseline') { $label = 'ESKI: Standart CNN-HRV' }
+    if ($name -eq $report.primary_candidate) { $label = 'YENI: Kisisel HRV yontemimiz' }
     [PSCustomObject]@{
-        Model = $_.Name
-        'F1 (%)' = [math]::Round($_.Value.f1 * 100, 2)
-        'Duyarlilik (%)' = [math]::Round($_.Value.sensitivity * 100, 2)
-        'Ozgulluk (%)' = [math]::Round($_.Value.specificity * 100, 2)
-        AP = [math]::Round($_.Value.average_precision, 3)
-        AUROC = [math]::Round($_.Value.auroc, 3)
+        Sistem = $label
+        'F1 / 100' = [math]::Round($values.f1 * 100, 2)
+        'Apneleri yakalama (%)' = [math]::Round($values.sensitivity * 100, 2)
+        'Normali ayirma (%)' = [math]::Round($values.specificity * 100, 2)
     }
-} | Format-Table -AutoSize
+}
+$tableRows | Format-Table -AutoSize
 $comparison = $report.comparisons.baseline
-Write-Host ('Standart modele gore F1 farki: {0:+0.00;-0.00;0.00} yuzde puan' -f ($comparison.mean_f1_difference * 100))
-Write-Host ('%95 aralik: [{0:0.00}, {1:0.00}] yuzde puan' -f ($comparison.ci95[0] * 100), ($comparison.ci95[1] * 100))
-Write-Host 'Bu arastirma sonucu klinik tani veya kesin ustunluk garantisi degildir.'
+Write-Host ('Standart modele gore F1 farki: {0:+0.00;-0.00;0.00} puan' -f ($comparison.mean_f1_difference * 100))
+Write-Host ('%95 aralik: [{0:0.00}, {1:0.00}] puan' -f ($comparison.ci95[0] * 100), ($comparison.ci95[1] * 100))
+Write-Host 'F1, dogruluk yuzdesi degildir. Sonuclar kesin genel ustunluk veya klinik tani kaniti degildir.'
+Write-Host 'Butun modeller ve arastirmanin sinirlari HTML raporundaki ayrinti bolumlerinde bulunur.'
 if ($RaporAc) { Invoke-Item -LiteralPath 'runs\full_v1\sonuclar.html' }

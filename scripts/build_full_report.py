@@ -4,6 +4,7 @@ import base64
 import html
 import json
 import sys
+from string import Template
 import numpy as np
 import pandas as pd
 
@@ -84,12 +85,6 @@ def main():
             'comparisons':comparisons,'target_met':target,'positive_ci_and_target':supported,
             'note':'Inferred identities, one small held-out group split, exploratory research; not clinical validation.'}
     (ROOT/'comparison_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf-8')
-    rows=[]
-    for model in names:
-        m=means.loc[model]; s=stds.loc[model]
-        rows.append(f'<tr class="{"primary" if model==primary else ""}"><td>{names[model]}</td>'
-                    f'<td>{m.f1*100:.2f} ± {s.f1*100:.2f}</td><td>{m.sensitivity*100:.2f}</td>'
-                    f'<td>{m.specificity*100:.2f}</td><td>{m.average_precision:.3f}</td><td>{m.auroc:.3f}</td></tr>')
     ci=comparisons['baseline']['ci95']
     if supported: verdict='Önceden belirlenen başarı hedefi karşılandı; bu test ayrımındaki bulgu olumludur.'
     elif target: verdict='Ortalama başarı hedefi karşılandı; belirsizlik aralığı üstünlük iddiasını desteklemiyor.'
@@ -112,24 +107,55 @@ def main():
     figure=ROOT/'f1_karsilastirma.png'; fig.savefig(figure,dpi=170); plt.close(fig)
     bars='<img alt="Bütün modellerin ortalama F1 ve standart sapması" style="width:100%;height:auto" src="data:image/png;base64,'+base64.b64encode(figure.read_bytes()).decode()+'">'
     split=json.loads(Path('configs/full_v1_split.json').read_text(encoding='utf-8'))
-    page=f'''<!doctype html><html lang="tr"><meta charset="utf-8"><title>PMHCF — Tam gece deney sonuçları</title>
-<style>body{{font:16px system-ui;color:#182c44;background:#eef3f8;margin:0}}main{{max-width:1060px;margin:35px auto;background:white;padding:38px;border-radius:16px}}h1{{font-size:30px}}h2{{font-size:21px;margin-top:32px}}.notice{{padding:20px;background:#eff4ff;border-left:5px solid #386cca;line-height:1.6}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #dce4ef}}th{{background:#edf2f7}}.primary{{font-weight:700;background:#eef7ff}}small{{color:#506477}}.barrow{{display:grid;grid-template-columns:240px 1fr 55px;gap:14px;align-items:center;margin:12px 0}}.track{{background:#e7eef6;border-radius:5px;overflow:hidden}}.track div{{background:#3976b7;height:18px}}p,li{{line-height:1.6}}code{{background:#edf2f7;padding:2px 5px}}@media(max-width:700px){{main{{padding:16px}}.barrow{{grid-template-columns:160px 1fr 40px}}table{{font-size:12px}}}}@media print{{body{{background:white}}main{{margin:0;padding:15px}}}}</style>
-<main><small>27 Kasım 2026 · Gerçek PhysioNet verisi · Beş eğitim başlangıcı</small><h1>Personalized Multi-Scale HRV Change Fusion</h1>
-<div class="notice"><b>{verdict}</b><br>Doğrulamada seçilen aday: {names[primary]}.<br>
-Standart modele göre ortalama F1 farkı: <b>{gap.f1*100:+.2f} yüzde puan</b>.
-Eşleştirilmiş %95 bootstrap aralığı: [{ci[0]*100:+.2f}, {ci[1]*100:+.2f}] yüzde puan.</div>
-<h2>Aynı test verisinde bütün modeller</h2><p>F1: beş koşunun ortalaması ± standart sapması. Duyarlılık ve özgüllük yüzdedir. AP ve AUROC 0–1 arasındadır.</p>
-<table><thead><tr><th>Model</th><th>F1 (%)</th><th>Duyarlılık (%)</th><th>Özgüllük (%)</th><th>AP</th><th>AUROC</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
-<h2>Ortalama F1 karşılaştırması</h2>{bars}
-<h2>Deney nasıl yapıldı?</h2><ul><li>34 tam gece kaydı, 16.556 dakika; ilk 60 dakika sınırı kaldırıldı.</li>
-<li>Eğitim, doğrulama ve test grupları ayrıldı. Daha önce incelenen altı kaydın grupları yeni teste alınmadı.</li>
-<li>Her sinir ağı için aynı iki öğrenme hızı ve aynı azami 30 dönem. Seçim yalnız doğrulamada; ardından 42–46 başlangıçlarının tamamı raporlandı.</li>
-<li>Aynı parametre sayılı kontrol, ek kapasitenin etkisini; delta/context kontrolleri özel birleşimin katkısını sınar.</li>
-<li>İlk doğrulama aramasında üstünlük görülmeyince, test açılmadan ek bir düzeltme deneyi yapıldı. Dondurulmuş standart modele kişisel değişimler eklenerek dört L2 cezası doğrulamada karşılaştırıldı. Mevcut HRV, sabit kalibrasyon ve tek ölçek kontrolleri de rapora dahil edildi.</li>
-<li>Başarı hedefi: F1 artışı en az 2 yüzde puan, duyarlılık/özgüllükte 2 yüzde puandan büyük kayıp olmaması.</li></ul>
-<h2>Sınırlar</h2><p>Kişi grupları yayımlanmış çıkarımlara dayanır; veri sağlayıcısından doğrulanmış kimlikler değildir. Testte yalnız {comparisons['baseline']['n_groups']} çıkarılmış kişi grubu vardır. Güven aralığı keşifseldir ve model seçiminin belirsizliğini kapsamaz; ikincil karşılaştırmalar için çoklu karşılaştırma düzeltmesi yapılmadı. Doğrulama grubu ek geliştirmede tekrar kullanıldı. Bu çalışma özgünlük, dış veri başarısı veya klinik tanı doğrulaması sağlamaz. HRV, uzman denetimli NN aralıkları yerine otomatik R-tepelerinden hesaplanmıştır.</p>
-<p>Test kayıtları: {html.escape(', '.join(split['records']['test']))}. Önceki 360 dakikalık denemenin skorları bu tabloya dahil değildir.</p>
-<p><a href="https://physionet.org/content/apnea-ecg/1.0.0/">Veri kaynağı</a> · <a href="https://www.mdpi.com/1424-8220/22/2/510">Kişi grubu çıkarımlarının kaynağı (Tablo 1)</a></p></main></html>'''
+    def number(value, signed=False):
+        return (f'{value:+.2f}' if signed else f'{value:.2f}').replace('.', ',')
+    old=means.loc['baseline']; new=means.loc[primary]
+    paired=frame.pivot(index='seed',columns='model',values='f1')
+    improved=int((paired[primary]>paired['baseline']).sum())
+    repeat_message=(f'{len(seeds)} başlangıcın tamamında F1 arttı.' if improved==len(seeds)
+                    else f'{len(seeds)} başlangıcın {improved} tanesinde F1 arttı.')
+    finding=('Bu testte yeni sistemin F1 puanı, apneleri yakalama oranı ve normal dakikaları ayırma oranı arttı.'
+             if all(gap[k]>0 for k in ('f1','sensitivity','specificity'))
+             else 'Bu testte ölçütler farklı yönlerde değişti. F1 ile birlikte duyarlılık ve özgüllük de değerlendirilmelidir.')
+    if ci[0]<=0<=ci[1]:
+        uncertainty='Yeni yöntemin her kişide daha iyi olduğu henüz kanıtlanmadı. Farkın belirsizlik aralığı sıfırı içeriyor; daha fazla bağımsız kişide doğrulama gerekiyor.'
+    elif ci[1]<0:
+        uncertainty='Bu karşılaştırma yeni yöntemin üstünlüğünü desteklemiyor. Daha fazla bağımsız kişide doğrulama gerekiyor.'
+    else:
+        uncertainty='Bu testteki artış için olumlu bulgu var; bunun her kişiye genellendiği veya klinik kullanım için yeterli olduğu henüz gösterilmedi.'
+    higher=means[means.f1>new.f1].sort_values('f1',ascending=False)
+    if len(higher):
+        others=', '.join(f'{html.escape(names[m])} ({number(v*100)})' for m,v in higher.f1.items())
+        other_methods=f'F1 puanı daha yüksek olan modeller: {others}. Yeni sürüm bütün yöntemlerin en iyisi değil.'
+    else:
+        other_methods='Yeni sürüm bu testte en yüksek ortalama F1 puanını verdi; bu tek başına genel üstünlük kanıtı değildir.'
+    residual=primary=='pmhcf_correction'
+    new_description=('Standart model korunur. Aynı kişinin <strong>önceki 5 ve 15 dakikasına göre HRV değişimi</strong>, tahmine bir düzeltme olarak eklenir.'
+                     if residual else 'Mevcut EKG ve HRV bilgisine, aynı kişinin <strong>önceki 5 ve 15 dakikasına göre HRV değişimi</strong> eklenir.')
+    n_test=json.loads((selected/f'baseline_seed{seeds[0]}'/'test_metrics.json').read_text(encoding='utf-8'))['n']
+    presentation_rows=[]
+    for model in names:
+        m=means.loc[model]; st=stds.loc[model]
+        label=html.escape(names[model])
+        if model=='baseline': label='Eski sistem · '+label
+        elif model==primary: label='Yeni sistem · '+label
+        presentation_rows.append(f'<tr class="{"primary" if model==primary else ""}"><td>{label}<small><code>{html.escape(model)}</code></small></td>'
+            f'<td>{number(m.f1*100)} ± {number(st.f1*100)}</td><td>{number(m.sensitivity*100)}</td>'
+            f'<td>{number(m.specificity*100)}</td><td>{m.average_precision:.3f}</td><td>{m.auroc:.3f}</td></tr>')
+    page=Template(Path(__file__).with_name('report_template.html').read_text(encoding='utf-8')).substitute(
+        test_minutes=f'{n_test:,}'.replace(',','.'),seed_count=str(len(seeds)),
+        old_f1=number(old.f1*100),new_f1=number(new.f1*100),f1_delta=number(gap.f1*100,True),
+        primary_name=html.escape(names[primary]),primary_code=html.escape(primary),new_description=new_description,
+        old_sensitivity=number(old.sensitivity*100),new_sensitivity=number(new.sensitivity*100),
+        sensitivity_delta=number(gap.sensitivity*100,True),old_specificity=number(old.specificity*100),
+        new_specificity=number(new.specificity*100),specificity_delta=number(gap.specificity*100,True),
+        repeat_message=repeat_message,finding=finding,uncertainty=uncertainty,other_methods=other_methods,
+        third_step_title='İlk tahmin güncellenir.' if residual else 'Bilgiler birlikte değerlendirilir.',
+        third_step_description=('Standart modelin ağırlıkları korunur. Eğitimde öğrenilen küçük düzeltme, kişisel değişimleri kullanarak tahmini günceller.'
+                                if residual else 'Model, mevcut dakika ile geçmişe göre değişimi birlikte kullanarak apne tahmini üretir.'),
+        model_count=str(len(names)),all_rows=''.join(presentation_rows),all_chart=bars,
+        group_count=str(comparisons['baseline']['n_groups']),ci_low=number(ci[0]*100,True),ci_high=number(ci[1]*100,True),
+        verdict=html.escape(verdict),test_records=html.escape(', '.join(split['records']['test'])))
     (ROOT/'sonuclar.html').write_text(page,encoding='utf-8')
     print(verdict,flush=True); print('F1 difference',gap.f1,'CI',ci,flush=True)
 
