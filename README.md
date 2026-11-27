@@ -20,6 +20,9 @@ değildir. Dakika etiketi klinik tanı veya AHI ölçümü değildir.
 standart CNN–HRV'de %58.27. Beş başlangıcın hepsinde artış var; ana güven aralığı sıfırı
 içeriyor ve SVM daha yüksek F1 veriyor. [Bütün sonuçlar ve sınırlamalar](docs/FULL_RESULTS.md).
 
+[İki sayfalık proje ve sunum özeti (PDF)](docs/PMHCF_Proje_ve_Sunum_Ozeti.pdf):
+amaç, kişisel HRV yöntemi, gerçek veri, etkileşimli gösterim ve temel sonuçlar.
+
 ## Başlangıç
 
 Python 3.12 önerilir. Windows PowerShell'de proje klasörünü açın:
