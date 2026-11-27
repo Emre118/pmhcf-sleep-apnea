@@ -142,7 +142,14 @@ def main():
         presentation_rows.append(f'<tr class="{"primary" if model==primary else ""}"><td>{label}<small><code>{html.escape(model)}</code></small></td>'
             f'<td>{number(m.f1*100)} ± {number(st.f1*100)}</td><td>{number(m.sensitivity*100)}</td>'
             f'<td>{number(m.specificity*100)}</td><td>{m.average_precision:.3f}</td><td>{m.auroc:.3f}</td></tr>')
+    from report_demo import build_demo
+    if primary != 'pmhcf_correction':
+        raise ValueError('The replay presentation requires the frozen PMHCF correction candidate.')
+    demo=build_demo(ROOT)
+    demo_json=json.dumps(demo,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
+    demo_script=Path(__file__).with_name('report_demo.js').read_text(encoding='utf-8')
     page=Template(Path(__file__).with_name('report_template.html').read_text(encoding='utf-8')).substitute(
+        demo_json=demo_json,demo_script=demo_script,
         test_minutes=f'{n_test:,}'.replace(',','.'),seed_count=str(len(seeds)),
         old_f1=number(old.f1*100),new_f1=number(new.f1*100),f1_delta=number(gap.f1*100,True),
         primary_name=html.escape(names[primary]),primary_code=html.escape(primary),new_description=new_description,

@@ -116,11 +116,30 @@ Tam deney sonuçları hazırdır. VS Code terminalinde:
 
 Rapor: `runs/full_v1/sonuclar.html`. Sayısal ayrıntılar:
 `runs/full_v1/test_all_summary.csv` ve `runs/full_v1/comparison_report.json`.
-Raporun ilk ekranı yalnız ana kıyası gösterir: **eski sistem = `baseline` (Standart
-CNN–HRV)**; **yeni sistem = `pmhcf_correction` (PMHCF kişisel düzeltme)**. Yöntem farkı,
-F1, apneleri yakalama ve normal dakikaları ayırma oranları sade dille açıklanır.
-Bütün modeller, beş başlangıç ve başarısız koşular açılabilir ayrıntı bölümünde
-korunur. SVM gibi daha yüksek sonuç veren modeller ve belirsizlik ana sayfada da belirtilir.
+Rapor üç adımlı, internetsiz çalışan etkileşimli bir gösterimdir:
+
+1. **Standart sistem:** Seçilen dakikanın gerçek EKG kesiti, mevcut HRV değerleri,
+   CNN–HRV birleştirme şeması ve kaydedilmiş tahmini görünür.
+2. **Kişisel geçmişi ekle:** Aynı gece kaydının önceki 5 ve 15 dakikasının medyanları,
+   mevcut ölçüm ve kişisel değişimler grafikte gösterilir. **Oynat** ile dakikalar
+   ilerler; kayıt, dakika ve grafikteki HRV özelliği değiştirilebilir. Eski/yeni
+   tahmin ile gerçek etiket birlikte gösterilir; yanlış tahminler de korunur.
+3. **Sonuçları karşılaştır:** Bütün 3.398 test dakikasındaki beş başlangıç ortalaması
+   gösterilir. **Eski = `baseline`**, **yeni = `pmhcf_correction`**. SVM gibi daha
+   yüksek sonuç veren modeller, belirsizlik ve 14 modelin ayrıntıları korunur.
+
+Gösterim, yedi test kaydının her birinin **ilk 90 dakikasını** ve sabit başlangıç
+42'nin kayıtlı tahminlerini içerir. Açılış: alfabetik ilk kayıt `a07`, 16. dakika.
+Başarılı örnek seçimi yapılmaz. Bu bir **kayıt oynatımıdır; canlı ölçüm veya yeni
+eğitim değildir**. Kişisel geçmiş, önceki hastane ziyaretleri değil aynı kaydın
+geçmiş dakikalarıdır. CNN katman çizimi şematiktir. Ekrandaki 6 saniyelik EKG
+kesitine karşılık model 60 saniyenin tamamını kullanır. Mevcut dakika geçmiş
+referanslarına katılmaz; geçmişin sağlıklı olduğu varsayılmaz.
+
+HTML dosyası kendi veri, grafik ve kodunu içerdiği için tek başına paylaşılabilir.
+`scripts/build_full_report.py`, verinin kimliğini, tahmin eşleşmesini ve kişisel
+düzeltmenin kayıtlı skorları yeniden ürettiğini kontrol ederek raporu oluşturur.
+Gösterim seçimi bütün testin sonuçlarını etkilemez; sunum için yeniden eğitim gerekmez.
 
 Ara denemelerden `pmhcf_residual`, mevcut HRV bilgisini kişisel değişim karışımının yanında
 korur. `baseline_capacity` aynı 20.162 parametreye sahip olup geçmiş kullanmaz.
